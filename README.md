@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TruthChain (DeepTrust MVP)
 
-## Getting Started
+TruthChain is a hackathon-focused pipeline:
 
-First, run the development server:
+1. Upload media
+2. Run AI deepfake inference
+3. Generate SHA-256 hash
+4. Store proof metadata on Polygon Amoy
+5. Re-verify by hash later
+
+Blockchain stores only proof metadata, not raw media.
+
+## Project Routes
+
+- `/` landing page
+- `/upload` analyze + store on-chain
+- `/verify` verify existing hash on-chain
+
+## Environment Setup
+
+Create `.env.local` from `.env.example` and fill with your actual values.
+
+Required variables:
+
+- `CONTRACT_ADDRESS`
+- `CONTRACT_ABI_JSON`
+- `POLYGON_AMOY_RPC_URL`
+- `SERVER_WALLET_PRIVATE_KEY`
+- `GOOGLE_AI_STUDIO_API_KEY`
+
+Optional:
+
+- `GOOGLE_AI_MODEL` (defaults to `gemini-1.5-flash`)
+- `NEXT_PUBLIC_AMOY_EXPLORER_BASE` (defaults to `https://amoy.polygonscan.com`)
+
+## Quick Start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Contract Expectations
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The app expects this interface in the ABI:
 
-## Learn More
+```solidity
+function storeVerification(string memory hash, bool result) public;
+function checkVerification(string memory hash)
+	public
+	view
+	returns (bool,uint,address);
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Demo Script (Judges)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Go to `/upload`
+2. Upload suspicious media
+3. Show generated hash + AI probability
+4. Confirm transaction hash on Amoy explorer
+5. Go to `/verify`
+6. Re-upload same media and show on-chain verification match
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Notes
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- The server signs transactions with `SERVER_WALLET_PRIVATE_KEY` for hackathon speed.
+- Deepfake scoring now uses Google AI Studio (Gemini) and expects a `GOOGLE_AI_STUDIO_API_KEY`.
